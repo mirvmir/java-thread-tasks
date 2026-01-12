@@ -1,34 +1,31 @@
 public class Main {
+
     public static void main(String[] args) throws InterruptedException {
         Counter counter = new Counter();
 
-        Thread waiter = new Thread(counter::waitHere);
-        waiter.start();
-        for (int i = 0; i < 200; i++) {
-            Thread.State s = waiter.getState();
-            if (s == Thread.State.WAITING) {
-                break;
-            }
-            Thread.sleep(1);
-        }
-        System.out.println(waiter.getState()); // WAITING
-        counter.wakeWaiter();
-
         ThreadClass t1 = new ThreadClass(counter);
-        ThreadClass t2 = new ThreadClass(counter);
+        Thread2Class t2 = new Thread2Class(counter);
 
         System.out.println(t1.getState()); // NEW
 
-        t1.start();
         t2.start();
+        Thread.sleep(10);
+
+        t1.start();
 
         System.out.println(t1.getState()); // RUNNABLE
+        Thread.sleep(10);
 
-        t2.run();
+        System.out.println(t1.getState()); // BLOCKED
+        Thread.sleep(1000);
 
         System.out.println(t1.getState()); // TIMED_WAITING
 
-        t1.run();
+        Thread.sleep(1000);
+        System.out.println(t1.getState()); // WAITING
+
+        t1.join();
+        t2.join();
 
         System.out.println(t1.getState()); // TERMINATED
     }
